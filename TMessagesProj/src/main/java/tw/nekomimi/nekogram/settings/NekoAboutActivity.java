@@ -54,9 +54,9 @@ public class NekoAboutActivity extends BaseNekoSettingsActivity {
         } else if (position == translationRow) {
             Browser.openUrl(getParentActivity(), "https://crowdin.com/project/NagramX");
         } else if (position == sourceCodeRow) {
-            Browser.openUrl(getParentActivity(), "https://github.com/avsessisozx/xnagram");
+            Browser.openUrl(getParentActivity(), "https://github.com/bengutamga/xnagram");
         } else if (position == releasesRow) {
-            Browser.openUrl(getParentActivity(), "https://github.com/avsessisozx/xnagram/releases");
+            Browser.openUrl(getParentActivity(), "https://github.com/bengutamga/xnagram/releases");
         } else if (position == datacenterStatusRow) {
             presentFragment(new DatacenterActivity(0));
         }

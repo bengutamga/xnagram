@@ -21,9 +21,11 @@ import java.nio.charset.StandardCharsets;
  */
 public class GithubUpdateHelper {
 
-    public static final String REPO = "avsessisozx/xnagram";
+    public static final String REPO = "bengutamga/xnagram";
     public static final String RELEASES_PAGE = "https://github.com/" + REPO + "/releases";
-    private static final String API_URL = "https://api.github.com/repos/" + REPO + "/releases?per_page=10";
+    // Stable channel asks GitHub for the latest non-prerelease directly, so test pre-releases can never hide it.
+    private static final String API_LATEST_URL = "https://api.github.com/repos/" + REPO + "/releases/latest";
+    private static final String API_LIST_URL = "https://api.github.com/repos/" + REPO + "/releases?per_page=50";
 
     public static class Result {
         public final int versionCode;
@@ -54,18 +56,22 @@ public class GithubUpdateHelper {
         Utilities.globalQueue.postRunnable(() -> {
             HttpURLConnection connection = null;
             try {
-                connection = (HttpURLConnection) new URL(API_URL).openConnection();
+                connection = (HttpURLConnection) new URL(includePreReleases ? API_LIST_URL : API_LATEST_URL).openConnection();
                 connection.setConnectTimeout(15000);
                 connection.setReadTimeout(15000);
                 connection.setRequestProperty("Accept", "application/vnd.github+json");
                 connection.setRequestProperty("User-Agent", "XNagram/" + BuildConfig.VERSION_NAME);
                 int code = connection.getResponseCode();
+                if (code == 404 && !includePreReleases) {
+                    callback.onDone(null, null);
+                    return;
+                }
                 if (code != 200) {
                     callback.onDone(null, "HTTP " + code);
                     return;
                 }
-                String body = readAll(connection.getInputStream());
-                JSONArray releases = new JSONArray(body);
+                String body = readAll(connection.getInputStream()).trim();
+                JSONArray releases = body.startsWith("{") ? new JSONArray().put(new JSONObject(body)) : new JSONArray(body);
                 for (int i = 0; i < releases.length(); i++) {
                     JSONObject release = releases.getJSONObject(i);
                     if (release.optBoolean("draft")) {

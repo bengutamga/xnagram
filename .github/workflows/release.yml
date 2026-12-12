@@ -107,6 +107,12 @@ jobs:
             echo "HATA: resmi Telegram API ID (6) kullaniliyor, TELEGRAM_APP_ID secret eksik"; exit 1
           fi
           echo "Kendi API ID kullaniliyor."
+      - name: Verify update check points to this repository
+        run: |
+          F=TMessagesProj/src/main/java/tw/nekomimi/nekogram/helpers/remote/GithubUpdateHelper.java
+          grep -q "REPO = \"$GITHUB_REPOSITORY\"" "$F" || { echo "HATA: guncelleme adresi $GITHUB_REPOSITORY degil"; grep -n "REPO =" "$F"; exit 1; }
+          if grep -rn "github.com/avsessisozx/" TMessagesProj/src/main/java; then echo "HATA: eski kullanici adi adresi kaldi"; exit 1; fi
+          echo "Guncelleme adresi dogru: $GITHUB_REPOSITORY"
       - name: Verify localization tables in APK (fails the build on LOC_ERR risk)
         run: |
           APK=$(ls TMessagesProj/build/outputs/apk/release/*-arm64-v8a.apk | head -1)
