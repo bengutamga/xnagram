@@ -94,9 +94,19 @@ jobs:
         id: build
         env:
           COMMIT_ID: ${{ github.sha }}
+          TELEGRAM_APP_ID: ${{ secrets.TELEGRAM_APP_ID }}
+          TELEGRAM_APP_HASH: ${{ secrets.TELEGRAM_APP_HASH }}
         run: |
           export BUILD_TIMESTAMP=$(date +%s)
           ./gradlew TMessagesProj:assembleRelease
+      - name: Verify own Telegram API ID (not the official Android ID 6)
+        run: |
+          BC=$(find TMessagesProj/build/generated -name BuildConfig.java -path '*elease*' | head -1)
+          test -n "$BC"
+          if grep -qE 'int APP_ID = 6;' "$BC"; then
+            echo "HATA: resmi Telegram API ID (6) kullaniliyor, TELEGRAM_APP_ID secret eksik"; exit 1
+          fi
+          echo "Kendi API ID kullaniliyor."
       - name: Verify localization tables in APK (fails the build on LOC_ERR risk)
         run: |
           APK=$(ls TMessagesProj/build/outputs/apk/release/*-arm64-v8a.apk | head -1)
