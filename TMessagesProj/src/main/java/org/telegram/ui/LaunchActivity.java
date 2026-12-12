@@ -6252,7 +6252,7 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
                         if (error == null) {
                             BulletinFactory.of(fragment).createSimpleBulletin(R.raw.done, LocaleController.getString(R.string.YourVersionIsLatestNax)).show();
                         } else {
-                            AlertsCreator.createSimpleAlert(this, getString(R.string.ErrorOccurred) + "\n" + error).show();
+                            AlertsCreator.createSimpleAlert(this, LocaleController.getString(R.string.ErrorOccurred) + "\n" + error).show();
                         }
                     }
                 }
@@ -6262,12 +6262,12 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
 
     private void showGithubUpdateDialog(GithubUpdateHelper.Result result) {
         AlertDialog.Builder builder = new AlertDialog.Builder(this);
-        builder.setTitle(getString(R.string.XnUpdateAvailable));
+        builder.setTitle(LocaleController.getString(R.string.XnUpdateAvailable));
         String notes = result.notes == null ? "" : result.notes.trim();
         builder.setMessage(result.title + (notes.isEmpty() ? "" : "\n\n" + notes));
         final String target = result.apkUrl != null ? result.apkUrl : result.pageUrl;
-        builder.setPositiveButton(getString(R.string.XnUpdateDownload), (dialog, which) -> Browser.openUrl(this, target));
-        builder.setNegativeButton(getString(R.string.XnUpdateLater), null);
+        builder.setPositiveButton(LocaleController.getString(R.string.XnUpdateDownload), (dialog, which) -> Browser.openUrl(this, target));
+        builder.setNegativeButton(LocaleController.getString(R.string.XnUpdateLater), null);
         showAlertDialog(builder);
     }
 
