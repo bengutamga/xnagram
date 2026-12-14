@@ -178,9 +178,9 @@ public class BulkMediaSaver implements NotificationCenter.NotificationCenterDele
             return LocaleController.formatString(R.string.XnDownloadAllScanning, found);
         }
         String text = LocaleController.formatString(R.string.XnDownloadAllProgress, Math.min(done + 1, total), total);
-        int percent = currentPercent;
-        if (percent >= 0) {
-            text += " (" + percent + "%)";
+        // overall progress of the whole job (not the current file's download progress)
+        if (total > 0) {
+            text += " (%" + (int) (done * 100L / total) + ")";
         }
         return text;
     }
