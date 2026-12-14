@@ -149,6 +149,7 @@ public class NekoSettingsActivity extends BaseNekoSettingsActivity {
             }));
 
             final ArrayList<SettingsSearchResult> filtered = new ArrayList<>(results);
+            android.util.Log.i("NaSettingsSearch", "items=" + results.size());
             final String[] currentQuery = new String[]{""};
             final int searchHeight = dp(36);
             final int clearSize = dp(36);
@@ -306,6 +307,7 @@ public class NekoSettingsActivity extends BaseNekoSettingsActivity {
                         }
                     }
                     adapter.notifyDataSetChanged();
+                    android.util.Log.i("NaSettingsSearch", "query=" + q + " results=" + filtered.size());
                     searchIcon.setVisibility(q.length() > 20 ? View.GONE : View.VISIBLE);
                     clearButton.setVisibility(q.isEmpty() ? View.GONE : View.VISIBLE);
                 }
@@ -319,7 +321,8 @@ public class NekoSettingsActivity extends BaseNekoSettingsActivity {
             clearButton.setVisibility(View.GONE);
 
             showDialog(dialog);
-        } catch (Exception ignore) {
+        } catch (Exception e) {
+            android.util.Log.e("NaSettingsSearch", "search dialog failed", e);
         }
     }
 

@@ -59,6 +59,7 @@ for round in 1 2; do
   ui_dump search_${round}a
   if ! tap_node emu_logs/search_${round}a.xml 'content-desc="Search"'; then echo "CHECK FAIL: arama simgesi bulunamadi (tur $round)"; SFAIL=1; break; fi
   sleep 3
+  adb exec-out screencap -p > emu_logs/search_${round}a2.png
   adb shell input text deepl
   sleep 3
   ui_dump search_${round}b
@@ -74,6 +75,7 @@ for round in 1 2; do
   if ! grep -q 'text="N-Settings"' emu_logs/search_${round}d.xml || grep -q 'text="DeepL API Key"' emu_logs/search_${round}d.xml; then echo "CHECK FAIL: geri tusu N-Settings sayfasina donmedi (tur $round)"; grep -oE 'text="[^"]+"' emu_logs/search_${round}d.xml | head -15; SFAIL=1; break; fi
 done
 adb logcat -d > emu_logs/search.txt
+echo "--- NaSettingsSearch log ---"; grep -E "NaSettingsSearch" emu_logs/search.txt | cut -c1-250 | head -20
 if grep -A4 "FATAL EXCEPTION" emu_logs/search.txt | grep -q "Process: $PKG"; then echo "CHECK FAIL: ayar aramasinda cokme"; grep -A8 "FATAL EXCEPTION" emu_logs/search.txt | head -12; SFAIL=1; fi
 if [ $SFAIL = 0 ]; then echo "CHECK OK: N-Settings aramasi calisiyor (2 tur: ara, ac, geri)"; else FAIL=1; fi
 adb shell input keyevent 4
