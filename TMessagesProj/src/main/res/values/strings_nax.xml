@@ -346,6 +346,17 @@
     <string name="TabletModeOn">On</string>
     <string name="TabletModeOff">Off</string>
     <string name="HideDialogsSearchField">Hide Search Box</string>
+    <string name="XnDownloadAllMedia">Download all media</string>
+    <string name="XnDownloadAllPhotosVideos">Photos and videos</string>
+    <string name="XnDownloadAllPhotos">Photos only</string>
+    <string name="XnDownloadAllVideos">Videos only</string>
+    <string name="XnDownloadAllFiles">Files</string>
+    <string name="XnDownloadAllBackground">Run in background</string>
+    <string name="XnDownloadAllScanning">Looking through the chat… %1$d found</string>
+    <string name="XnDownloadAllProgress">Saving %1$d / %2$d</string>
+    <string name="XnDownloadAllDone">%1$d of %2$d items saved</string>
+    <string name="XnDownloadAllNothing">No media found in this chat</string>
+    <string name="XnDownloadAllSkipped">%1$d protected items skipped</string>
     <string name="DeepLTranslateKey">DeepL API Key</string>
     <string name="DeepLTranslateKeyNotice">Configure DeepL API Key, leave blank to use built-in credentials.</string>
     <string name="DefaultScheduleDelay">Default delay</string>
