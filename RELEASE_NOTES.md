@@ -1,6 +1,5 @@
-XNagram 13.2.1 (1265)
+XNagram 13.2.1 (1266)
 
-- Uygulama ici guncelleme kontrolu yeni GitHub adresine (bengutamga) cevrildi.
-- Kararli surum dogrudan "en son surum" olarak sorulur; deneme surumleri onu artik gizleyemez.
-- Hakkinda sayfasindaki GitHub baglantilari yeni adrese cevrildi.
+- Yeni: Sohbetin tum fotograf ve videolarini tek seferde indirme. Profil > Medya sekmesi > ⋮ > "Tum medyayi indir". Korumali (iletimi kapali) sohbetlerde gorunmez.
+- Yeni: Baglantilardan takip eklerini temizleme (utm_, fbclid, igsh, si gibi). Gonderdigin, kopyaladigin ve actigin baglantilarda calisir. N-Ayarlar > Sohbetler > "Baglantilardan Takibi Temizle" (varsayilan acik).
 - Telegram tabani degismedi: 13.2.1.
