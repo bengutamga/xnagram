@@ -1356,6 +1356,12 @@ object NaConfig {
             ConfigItem.configTypeBool,
             true
         )
+    val cleanTrackingLinks =
+        addConfig(
+            "CleanTrackingLinks",
+            ConfigItem.configTypeBool,
+            true
+        )
     val showAddToBookmark =
         addConfig(
             "ShowAddToBookmark",

@@ -8878,6 +8878,8 @@ public class ChatActivityEnterView extends FrameLayout implements
         if (!hasOnlyEmoji) {
             text = AndroidUtilities.getTrimmedString(text);
         }
+        // xnagram: remove tracking parameters from links before sending
+        text = tw.nekomimi.nekogram.helpers.LinkCleanHelper.cleanTextIfEnabled(text);
         boolean supportsNewEntities = supportsSendingNewEntities();
         int maxLength = accountInstance.getMessagesController().getMaxMessageLength();
         if (text.length() != 0) {

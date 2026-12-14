@@ -39113,7 +39113,7 @@ public class ChatActivity extends BaseFragment implements
                             // AndroidUtilities.addToClipboard(str);
                         }
                         if (which == 1) {
-                            AndroidUtilities.addToClipboard(urlFinal);
+                            AndroidUtilities.addToClipboard(tw.nekomimi.nekogram.helpers.LinkCleanHelper.cleanUrlIfEnabled(urlFinal));
                             createUndoView();
                             if (undoView == null) {
                                 return;
@@ -48051,7 +48051,7 @@ public class ChatActivity extends BaseFragment implements
                 if (isMail) {
                     urlFinal = urlFinal.substring("mailto:".length());
                 }
-                AndroidUtilities.addToClipboard(urlFinal);
+                AndroidUtilities.addToClipboard(tw.nekomimi.nekogram.helpers.LinkCleanHelper.cleanUrlIfEnabled(urlFinal));
                 createUndoView();
                 if (undoView == null) {
                     return;

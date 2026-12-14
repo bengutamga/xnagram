@@ -372,6 +372,14 @@ public class Browser {
         final int currentAccount = UserConfig.selectedAccount;
         boolean[] forceBrowser = new boolean[]{false};
         boolean internalUri = isInternalUri(uri, forceBrowser);
+        // xnagram: remove tracking parameters from external links before opening
+        if (!internalUri && tw.nekomimi.nekogram.helpers.LinkCleanHelper.isEnabled()) {
+            String rawUrl = uri.toString();
+            String cleanedUrl = tw.nekomimi.nekogram.helpers.LinkCleanHelper.cleanUrl(rawUrl);
+            if (!cleanedUrl.equals(rawUrl)) {
+                uri = Uri.parse(cleanedUrl);
+            }
+        }
         String browserPackage = getBrowserPackageName(browser);
         if (browserPackage != null) {
             tryTelegraph = false;
