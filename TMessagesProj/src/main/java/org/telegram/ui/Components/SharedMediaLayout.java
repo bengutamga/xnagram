@@ -12911,6 +12911,10 @@ public class SharedMediaLayout extends FrameLayout implements Theme.Colorable, N
             return true;
         }
         o.add(R.drawable.msg_calendar2, getString(R.string.Calendar), false, true, () -> showMediaCalendar(tab, false));
+        if (tab == TAB_PHOTOVIDEO && !isStoriesView() && tw.nekomimi.nekogram.helpers.BulkMediaSaver.canUse(currentAccount, dialog_id)) {
+            // XNagram: save every photo / video / file of the chat (hidden for protected chats)
+            o.add(R.drawable.msg_download, getString(R.string.XnDownloadAllMedia), false, true, () -> tw.nekomimi.nekogram.helpers.BulkMediaSaver.show(profileActivity, dialog_id, mergeDialogId, topicId));
+        }
         if (info != null && !isStoriesView()) {
             final TLRPC.Chat chat = MessagesController.getInstance(currentAccount).getChat(info.id);
             if (chat != null && chat.admin_rights != null && chat.admin_rights.edit_stories) {

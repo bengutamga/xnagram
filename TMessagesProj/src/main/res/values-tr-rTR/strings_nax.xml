@@ -333,6 +333,17 @@
     <string name="TabletModeOn">Açık</string>
     <string name="TabletModeOff">Kapalı</string>
     <string name="HideDialogsSearchField">Arama Kutusunu Gizle</string>
+    <string name="XnDownloadAllMedia">Tüm medyayı indir</string>
+    <string name="XnDownloadAllPhotosVideos">Fotoğraf ve videolar</string>
+    <string name="XnDownloadAllPhotos">Yalnız fotoğraflar</string>
+    <string name="XnDownloadAllVideos">Yalnız videolar</string>
+    <string name="XnDownloadAllFiles">Dosyalar</string>
+    <string name="XnDownloadAllBackground">Arka planda sürsün</string>
+    <string name="XnDownloadAllScanning">Sohbet taranıyor… %1$d bulundu</string>
+    <string name="XnDownloadAllProgress">Kaydediliyor %1$d / %2$d</string>
+    <string name="XnDownloadAllDone">%2$d öğeden %1$d tanesi kaydedildi</string>
+    <string name="XnDownloadAllNothing">Bu sohbette medya bulunamadı</string>
+    <string name="XnDownloadAllSkipped">Korumalı %1$d öğe atlandı</string>
     <string name="XnUpdateAvailable">Yeni sürüm var</string>
     <string name="XnUpdateDownload">İndir</string>
     <string name="XnUpdateLater">Sonra</string>
