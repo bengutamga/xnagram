@@ -83,6 +83,9 @@ public class BulkMediaSaver implements NotificationCenter.NotificationCenterDele
 
     private volatile String waitingFileName;
     private volatile CountDownLatch waitingFile;
+    private volatile long lastFileActivity;
+
+    private static final long STALL_TIMEOUT_MS = 120_000;
 
     /** True when this chat may be bulk-saved: not secret, not protected (noforwards). */
     public static boolean canUse(int account, long dialogId) {
@@ -424,15 +427,30 @@ public class BulkMediaSaver implements NotificationCenter.NotificationCenterDele
             waitingFileName = fileName;
             waitingFile = latch;
             final TLRPC.Photo photo = media.photo;
+            lastFileActivity = System.currentTimeMillis();
             AndroidUtilities.runOnUIThread(() -> {
-                if (photoSize != null) {
-                    fileLoader.loadFile(ImageLocation.getForPhoto(photoSize, photo), messageObject, "jpg", FileLoader.PRIORITY_NORMAL, 0);
-                } else {
-                    fileLoader.loadFile(document, messageObject, FileLoader.PRIORITY_NORMAL, 0);
+                try {
+                    if (photoSize != null) {
+                        ImageLocation location = ImageLocation.getForPhoto(photoSize, photo);
+                        if (location == null) {
+                            latch.countDown();
+                            return;
+                        }
+                        fileLoader.loadFile(location, messageObject, "jpg", FileLoader.PRIORITY_NORMAL, 0);
+                    } else {
+                        fileLoader.loadFile(document, messageObject, FileLoader.PRIORITY_NORMAL, 0);
+                    }
+                } catch (Exception e) {
+                    FileLog.e(e);
+                    latch.countDown();
                 }
             });
             while (!cancelled && !latch.await(1, TimeUnit.SECONDS)) {
-                // wait for fileLoaded / fileLoadFailed
+                // wait for fileLoaded / fileLoadFailed; give up on a file that makes no progress
+                if (System.currentTimeMillis() - lastFileActivity > STALL_TIMEOUT_MS) {
+                    AndroidUtilities.runOnUIThread(() -> fileLoader.cancelLoadFile(fileName));
+                    break;
+                }
             }
             waitingFileName = null;
             waitingFile = null;
@@ -495,6 +513,7 @@ public class BulkMediaSaver implements NotificationCenter.NotificationCenterDele
                 latch.countDown();
             }
         } else if (id == NotificationCenter.fileLoadProgressChanged && args.length >= 3) {
+            lastFileActivity = System.currentTimeMillis();
             try {
                 long loaded = (Long) args[1];
                 long size = (Long) args[2];
