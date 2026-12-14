@@ -114,7 +114,7 @@ public class NekoSettingsActivity extends BaseNekoSettingsActivity {
         View view = super.createView(context);
 
         ActionBarMenu menu = actionBar.createMenu();
-        menu.addItem(MENU_SEARCH, R.drawable.outline_header_search, resourcesProvider);
+        menu.addItem(MENU_SEARCH, R.drawable.outline_header_search, resourcesProvider).setContentDescription(getString(R.string.Search));
         menu.addItem(MENU_SYNC, R.drawable.cloud_sync, resourcesProvider);
 
         actionBar.setActionBarMenuOnItemClick(new ActionBar.ActionBarMenuOnItemClick() {

@@ -37,6 +37,46 @@ if grep -A4 "FATAL EXCEPTION" emu_logs/update.txt | grep -q "Process: $PKG"; the
 elif ! grep -qE 'text="(Download|Indir|İndir)"' emu_logs/ui_update.xml; then echo "CHECK FAIL: guncelleme penceresi gorunmedi"; grep -oE 'text="[^"]+"' emu_logs/ui_update.xml | head -10; FAIL=1
 else echo "CHECK OK: guncelleme penceresi acildi"; fi
 adb shell input keyevent 4
+echo "=== NAGRAM SETTINGS SEARCH CHECK ==="
+# Opens N-Settings (tg://neko), taps the search icon, types "deepl", taps the "DeepL API Key"
+# result (Translator page must open), goes back; does it twice so the second open of the same
+# page is also checked (a reused, already-closed page instance used to break the back button).
+ui_dump() { adb shell uiautomator dump /sdcard/ui_s.xml >/dev/null 2>&1; adb shell cat /sdcard/ui_s.xml > "emu_logs/$1.xml" 2>/dev/null; }
+tap_node() { # $1 = xml file, $2 = attribute regex like text="X" or content-desc="X"
+  local b; b=$(grep -oE "<node [^>]*$2[^>]*>" "$1" | head -1 | grep -oE 'bounds="\[[0-9]+,[0-9]+\]\[[0-9]+,[0-9]+\]"' | grep -oE '[0-9]+' | tr '\n' ' ')
+  [ -z "$b" ] && return 1
+  set -- $b; adb shell input tap $(( ($1 + $3) / 2 )) $(( ($2 + $4) / 2 )); return 0
+}
+SFAIL=0
+sleep 2
+adb logcat -c
+adb shell am start -a android.intent.action.VIEW -d "'tg://neko'" -p $PKG >/dev/null 2>&1
+sleep 8
+ui_dump search_0
+if ! grep -q 'text="N-Settings"' emu_logs/search_0.xml; then echo "CHECK FAIL: N-Settings sayfasi acilmadi"; grep -oE 'text="[^"]+"' emu_logs/search_0.xml | head -10; SFAIL=1; fi
+for round in 1 2; do
+  [ $SFAIL = 1 ] && break
+  ui_dump search_${round}a
+  if ! tap_node emu_logs/search_${round}a.xml 'content-desc="Search"'; then echo "CHECK FAIL: arama simgesi bulunamadi (tur $round)"; SFAIL=1; break; fi
+  sleep 3
+  adb shell input text deepl
+  sleep 3
+  ui_dump search_${round}b
+  adb exec-out screencap -p > emu_logs/search_${round}b.png
+  if ! tap_node emu_logs/search_${round}b.xml 'text="DeepL API Key"'; then echo "CHECK FAIL: 'deepl' aramasinda 'DeepL API Key' sonucu yok (tur $round)"; grep -oE 'text="[^"]+"' emu_logs/search_${round}b.xml | head -15; SFAIL=1; break; fi
+  sleep 4
+  ui_dump search_${round}c
+  adb exec-out screencap -p > emu_logs/search_${round}c.png
+  if ! grep -q 'text="Translator"' emu_logs/search_${round}c.xml || ! grep -q 'text="DeepL API Key"' emu_logs/search_${round}c.xml; then echo "CHECK FAIL: sonuca dokununca Ceviri sayfasi/satiri acilmadi (tur $round)"; grep -oE 'text="[^"]+"' emu_logs/search_${round}c.xml | head -15; SFAIL=1; break; fi
+  adb shell input keyevent 4
+  sleep 3
+  ui_dump search_${round}d
+  if ! grep -q 'text="N-Settings"' emu_logs/search_${round}d.xml || grep -q 'text="DeepL API Key"' emu_logs/search_${round}d.xml; then echo "CHECK FAIL: geri tusu N-Settings sayfasina donmedi (tur $round)"; grep -oE 'text="[^"]+"' emu_logs/search_${round}d.xml | head -15; SFAIL=1; break; fi
+done
+adb logcat -d > emu_logs/search.txt
+if grep -A4 "FATAL EXCEPTION" emu_logs/search.txt | grep -q "Process: $PKG"; then echo "CHECK FAIL: ayar aramasinda cokme"; grep -A8 "FATAL EXCEPTION" emu_logs/search.txt | head -12; SFAIL=1; fi
+if [ $SFAIL = 0 ]; then echo "CHECK OK: N-Settings aramasi calisiyor (2 tur: ara, ac, geri)"; else FAIL=1; fi
+adb shell input keyevent 4
 echo "=== libs in apk ==="; unzip -l "$APK" | grep -E "\.so$" | awk '{print $4}' | head -30
 echo "=== EMOJI PACK STORAGE ==="; unzip -v "$APK" | grep -E "emoji.pack"
 echo "=== CRASH REPORTER TEST ==="

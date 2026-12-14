@@ -108,16 +108,25 @@ public class SettingsHelper {
         void presentFragment(BaseFragment fragment);
     }
 
+    private interface PageFactory {
+        BaseNekoXSettingsActivity create();
+    }
+
     public static ArrayList<SettingsSearchResult> onCreateSearchArray(Callback callback) {
         ArrayList<SettingsSearchResult> items = new ArrayList<>();
-        ArrayList<BaseNekoXSettingsActivity> fragments = new ArrayList<>();
-        fragments.add(new NekoGeneralSettingsActivity());
-        fragments.add(new NekoChatSettingsActivity());
-        fragments.add(new NekoExperimentalSettingsActivity());
-        fragments.add(new NekoTranslatorSettingsActivity());
+        // One factory per page: every tap on a search result opens a NEW page instance.
+        // Previously a single instance was reused; in Telegram's main settings search the
+        // result list is built once, so opening a second result from the same page
+        // re-presented an already destroyed (isFinished) fragment and back stopped working.
+        ArrayList<PageFactory> factories = new ArrayList<>();
+        factories.add(NekoGeneralSettingsActivity::new);
+        factories.add(NekoChatSettingsActivity::new);
+        factories.add(NekoExperimentalSettingsActivity::new);
+        factories.add(NekoTranslatorSettingsActivity::new);
 
         String n_title = getString(R.string.NekoSettings);
-        for (BaseNekoXSettingsActivity fragment: fragments) {
+        for (PageFactory factory : factories) {
+            BaseNekoXSettingsActivity fragment = factory.create();
             int uid = fragment.getBaseGuid();
             int drawable = fragment.getDrawable();
             String f_title = fragment.getTitle();
@@ -133,8 +142,9 @@ public class SettingsHelper {
                     continue;
                 }
                 Runnable open = () -> {
-                    callback.presentFragment(fragment);
-                    AndroidUtilities.runOnUIThread(() -> fragment.scrollToRow(key, null));
+                    BaseNekoXSettingsActivity page = factory.create();
+                    callback.presentFragment(page);
+                    AndroidUtilities.runOnUIThread(() -> page.scrollToRow(key, null));
                 };
                 SettingsSearchResult result = new SettingsSearchResult(
                         guid, title, n_title, f_title, drawable, open
